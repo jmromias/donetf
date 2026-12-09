@@ -1,10 +1,9 @@
 <?php
 /**
  * Donetf Layout Helper
- * Plain PHP functions to include global layout parts and module workspace layouts.
+ * Includes global shell parts from modules/Layout/ (Header, Footer, Modal, AppLayout).
  */
 
-/** Include a file from modules/Layout/ */
 function don_layout_part(string $partName): void
 {
     $file = DONETF_ROOT . '/modules/Layout/' . basename($partName) . '.php';
@@ -13,10 +12,4 @@ function don_layout_part(string $partName): void
         return;
     }
     include $file;
-}
-
-/** Render the standard 2-column workspace layout inside a <Module>Html.php file */
-function don_split_layout(array $layout): void
-{
-    include DONETF_ROOT . '/modules/Layout/SplitLayout.php';
 }

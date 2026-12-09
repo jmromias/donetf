@@ -3,7 +3,7 @@ var gUsersFilter = "YES";
 
 function fUsersHtml() {
     $TheDir = "Users";
-    $TheFile = "UsersHtml.php";
+    $TheFile = "Users.html";
     $WhereToPlace = "idHtmlContent";
     $DoNext = "fUsersMenu";
     $TheData = "Init";

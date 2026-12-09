@@ -79,17 +79,24 @@ function fResolveEndpointUrl(dir, file) {
 }
 
 /**
- * Core async POST dispatcher: sends `Padala` to PHP endpoint,
- * injects response into #$WhereToPlace, runs inline scripts, then triggers $DoNext.
+ * Core async dispatcher:
+ * - Uses GET for static .html layout templates (works cleanly on php -S, Apache, Nginx)
+ * - Uses POST with `Padala` payload for .php endpoints
+ * Injects response into #$WhereToPlace, runs inline scripts, then triggers $DoNext.
  */
 async function fFetchPageNow() {
     const targetUrl = fResolveEndpointUrl($TheDir, $TheFile);
+    const isStaticHtml = ($TheFile || "").toLowerCase().endsWith(".html");
     try {
-        const response = await fetch(targetUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: "Padala=" + encodeURIComponent($TheData || "")
-        });
+        const fetchOpts = isStaticHtml
+            ? { method: "GET" }
+            : {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: "Padala=" + encodeURIComponent($TheData || "")
+            };
+
+        const response = await fetch(targetUrl, fetchOpts);
 
         const text = await response.text();
         const targetEl = document.getElementById($WhereToPlace);
@@ -140,12 +147,7 @@ function fThenDoFunction() {
    ========================================================================== */
 
 function fLoadHomePage() {
-    $TheDir = "Home";
-    $TheFile = "ShowHome.php";
-    $WhereToPlace = "idHtmlContent";
-    $DoNext = "";
-    $TheData = "None";
-    fFetchPageNow();
+    fSwitchFolder("Home");
 }
 
 function fPlsGoHome() {
@@ -162,6 +164,7 @@ function fSwitchFolder(moduleName) {
     if (!moduleName) return;
     const htmlFunc = "f" + moduleName + "Html";
 
+    // Auto-load module CSS if registered or present? Module JS can call fEnsureCss too.
     if (typeof window[htmlFunc] === "function") {
         window[htmlFunc]();
         return;

@@ -1,0 +1,24 @@
+<!-- Items Module HTML Layout -->
+<div class="don-workspace-grid">
+    <div class="don-card">
+        <div class="don-card-title">
+            <span><i class="fa-solid fa-boxes-stacked"></i> Items List</span>
+            <button type="button" class="menu-btn" onclick="fAddItem()">
+                <i class="fa-solid fa-plus"></i> New Item
+            </button>
+        </div>
+        <input class="w3-input w3-border w3-round w3-margin-bottom"
+               id="idSearchItems" type="text" placeholder="Search code, name, or category..."
+               onkeyup="fFilterTable('idSearchItems', 'idTableItems')">
+        <div id="idFirstCol"></div>
+    </div>
+
+    <div class="don-card">
+        <div class="don-card-title">
+            <span><i class="fa-solid fa-pen-to-square"></i> Item Details</span>
+        </div>
+        <div id="idSecondCol">
+            <p class="w3-text-grey">Select an item on the left or click <b>New Item</b>.</p>
+        </div>
+    </div>
+</div>

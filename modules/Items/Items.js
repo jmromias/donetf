@@ -3,7 +3,7 @@ var gItemsFilter = "YES";
 
 function fItemsHtml() {
     $TheDir = "Items";
-    $TheFile = "ItemsHtml.php";
+    $TheFile = "Items.html";
     $WhereToPlace = "idHtmlContent";
     $DoNext = "fItemsMenu";
     $TheData = "Init";

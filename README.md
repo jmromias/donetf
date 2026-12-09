@@ -36,17 +36,17 @@ cd my-app
   - `bootstrap.php` — `.env` loader (supports `vlucas/phpdotenv` or built-in fallback), session, config, helpers
   - `Database.php` — `db_connect()`, `db_query()`, `db_one()`, `db_exec()` (prepared `PDO` supporting SQLite & MySQL)
   - `Auth.php` — Session auth + `auth_require()` RBAC gate (`9` Admin, `5` Manager, `1` Staff)
-  - `Layout.php` — `don_layout_part()` & `don_split_layout()` helpers connecting global + module layouts
+  - `Layout.php` — `don_layout_part()` helper for global layout parts
   - `Padala.php` — `padala_parts()` / `padala_json()` request helper
   - `MenuHelper.php` — Unified top menu & module switcher
   - `Migrator.php` — Batch migration engine (`don_migrations` table)
-  - `donetf.js` — Client SPA engine (`$i`, `$v`, `fFetchPageNow`, `fThenDoFunction`, `fSwitchFolder`, theme picker)
+  - `donetf.js` — Client SPA engine (`$i`, `$v`, `fFetchPageNow`, `fThenDoFunction`, `fSwitchFolder`, `fEnsureCss`, theme picker)
 - `config/` — `app.php` and `modules.php` (module registry & `min_level` rules)
 - `database/migrations/` — Simple PHP files returning `['up' => ..., 'down' => ...]`
 - `database/seeders/` — `DatabaseSeeder.php`
 - `modules/` — Self-contained feature modules:
-  - `Layout/` — Global shell module (`AppLayout.php`, `Header.php`, `Footer.php`, `Modal.php`, `SplitLayout.php`)
-  - `Home/`, `Auth/`, `Items/`, `Users/` — Each feature module keeps its own `<Module>Html.php` per-module layout file (can use `don_split_layout()` or custom HTML)
+  - `Layout/` — Global shell module (`AppLayout.php`, `Header.php`, `Footer.php`, `Modal.php`)
+  - `Home/`, `Auth/`, `Items/`, `Users/` — Each feature module uses `<Module>.js` + pure HTML layout `<Module>.html` + optional `<Module>.css` + PHP endpoints (`*Menu.php`, `Show*.php`, `*Info.php`, `CUD*.php`)
 
 ## Migration Format (Simple & Non-Bloated)
 
@@ -74,5 +74,5 @@ Generate a complete CRUD-ready module (`modules/Orders/`):
 ```bash
 php don make:module Orders
 ```
-It creates `Orders.js`, `OrdersHtml.php`, `OrdersMenu.php`, `ShowOrders.php`, `OrdersInfo.php`, `CUDOrders.php`, and registers `Orders` in `config/modules.php`.
+It creates `Orders.js`, `Orders.html`, `Orders.css`, `OrdersMenu.php`, `ShowOrders.php`, `OrdersInfo.php`, `CUDOrders.php`, and registers `Orders` in `config/modules.php`.
 

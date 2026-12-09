@@ -1,0 +1,24 @@
+<!-- Users Module HTML Layout -->
+<div class="don-workspace-grid">
+    <div class="don-card">
+        <div class="don-card-title">
+            <span><i class="fa-solid fa-users"></i> Users List</span>
+            <button type="button" class="menu-btn" onclick="fAddUser()">
+                <i class="fa-solid fa-user-plus"></i> New User
+            </button>
+        </div>
+        <input class="w3-input w3-border w3-round w3-margin-bottom"
+               id="idSearchUsers" type="text" placeholder="Search username or full name..."
+               onkeyup="fFilterTable('idSearchUsers', 'idTableUsers')">
+        <div id="idFirstCol"></div>
+    </div>
+
+    <div class="don-card">
+        <div class="don-card-title">
+            <span><i class="fa-solid fa-user-shield"></i> User Account &amp; Access</span>
+        </div>
+        <div id="idSecondCol">
+            <p class="w3-text-grey">Select a user on the left or click <b>New User</b>.</p>
+        </div>
+    </div>
+</div>
