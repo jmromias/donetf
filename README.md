@@ -4,6 +4,17 @@ A lightweight, user-friendly **Hybrid PHP + Vanilla JS Single-Shell SPA Starter*
 
 ## Quick Start (No WAMP Needed by Default!)
 
+Install via Composer:
+```bash
+composer create-project jmromias/donetf my-app
+cd my-app
+```
+Or clone via Git:
+```bash
+git clone https://github.com/jmromias/donetf.git my-app
+cd my-app
+```
+
 1. Run migrations + demo seeder (automatically creates `.env` and `database/donetf.sqlite` on a fresh clone):
    ```bash
    php don migrate --seed
@@ -23,7 +34,7 @@ A lightweight, user-friendly **Hybrid PHP + Vanilla JS Single-Shell SPA Starter*
 - `index.php` — Minimal entry point that boots the core and renders `modules/Layout/AppLayout.php`
 - `core/` — Framework kernel:
   - `bootstrap.php` — `.env` loader (supports `vlucas/phpdotenv` or built-in fallback), session, config, helpers
-  - `Database.php` — `db_connect()`, `db_query()`, `db_one()`, `db_exec()` (prepared `mysqli`)
+  - `Database.php` — `db_connect()`, `db_query()`, `db_one()`, `db_exec()` (prepared `PDO` supporting SQLite & MySQL)
   - `Auth.php` — Session auth + `auth_require()` RBAC gate (`9` Admin, `5` Manager, `1` Staff)
   - `Layout.php` — `don_layout_part()` & `don_split_layout()` helpers connecting global + module layouts
   - `Padala.php` — `padala_parts()` / `padala_json()` request helper
