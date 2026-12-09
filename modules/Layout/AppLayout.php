@@ -14,6 +14,7 @@ $ver        = $isDev ? time() : don_config('version', '1.0.0');
     <meta charset="UTF-8">
     <title><?= e($appName) ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=<?= e($ver) ?>">
     <link rel="stylesheet" href="./assets/css/w3.css">
     <link rel="stylesheet" href="./assets/css/all.min.css">
     <link rel="stylesheet" href="./assets/css/donetf.css?v=<?= e($ver) ?>">
