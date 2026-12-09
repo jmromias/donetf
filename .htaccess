@@ -8,5 +8,5 @@ Options -Indexes
     Require all denied
 </FilesMatch>
 
-RedirectMatch 403 ^/(core|config|database|\.git)/
-
+RedirectMatch 403 ^/(config|database|\.git)/
+RedirectMatch 403 ^/core/(bootstrap|Database|Auth|Layout|MenuHelper|Migrator|Padala)\.php$

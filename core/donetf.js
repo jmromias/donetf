@@ -16,7 +16,7 @@ function fEnsureCss(href) {
     if (!href || $LoadedCSS.split(/\s+/).includes(href)) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = href;
+    link.href = window.DON_DEV_MODE ? `${href}?v=${Date.now()}` : href;
     document.head.appendChild(link);
     $LoadedCSS = $LoadedCSS ? `${$LoadedCSS} ${href}` : href;
 }
@@ -85,8 +85,9 @@ function fResolveEndpointUrl(dir, file) {
  * Injects response into #$WhereToPlace, runs inline scripts, then triggers $DoNext.
  */
 async function fFetchPageNow() {
-    const targetUrl = fResolveEndpointUrl($TheDir, $TheFile);
+    const baseUrl = fResolveEndpointUrl($TheDir, $TheFile);
     const isStaticHtml = ($TheFile || "").toLowerCase().endsWith(".html");
+    const targetUrl = (isStaticHtml && window.DON_DEV_MODE) ? `${baseUrl}?v=${Date.now()}` : baseUrl;
     try {
         const fetchOpts = isStaticHtml
             ? { method: "GET" }
@@ -151,6 +152,7 @@ function fLoadHomePage() {
 }
 
 function fPlsGoHome() {
+    sessionStorage.removeItem("DONETF_ACTIVE_MODULE");
     $TheDir = "Auth";
     $TheFile = "UsersMenu.php";
     $WhereToPlace = "idMyBarMenu";
@@ -162,6 +164,9 @@ function fPlsGoHome() {
 
 function fSwitchFolder(moduleName) {
     if (!moduleName) return;
+    if (gIsLoggedIn && moduleName !== "Home") {
+        sessionStorage.setItem("DONETF_ACTIVE_MODULE", moduleName);
+    }
     const htmlFunc = "f" + moduleName + "Html";
 
     // Auto-load module CSS if registered or present? Module JS can call fEnsureCss too.
@@ -206,7 +211,7 @@ function fLogIn() {
     $DoNext = "fOpenTheModal";
     $TheData = "None";
     fFetchPageNow();
-    fFootRemarks("Enter your username and password.");
+    fFootRemarks("Enter mo jay username and password.");
 }
 
 function fOKLogInNow() {
@@ -264,6 +269,7 @@ function fLogOut() {
 
 function fAfterLogout() {
     gIsLoggedIn = false;
+    sessionStorage.removeItem("DONETF_ACTIVE_MODULE");
     document.getElementById("idhBranch").innerHTML = "";
     document.getElementById("idhDepartment").innerHTML = "";
 
@@ -340,6 +346,26 @@ function fFilterTable(inputId, tableId) {
     });
 }
 
+function fStartDevWatch() {
+    if (!window.DON_DEV_MODE) return;
+    let lastStamp = null;
+    setInterval(async () => {
+        if (document.hidden) return;
+        try {
+            const res = await fetch(`./core/dev_watch.php?t=${Date.now()}`, { cache: "no-store" });
+            if (!res.ok) return;
+            const stamp = (await res.text()).trim();
+            if (lastStamp === null) {
+                lastStamp = stamp;
+            } else if (stamp && stamp !== lastStamp) {
+                window.location.reload();
+            }
+        } catch (e) {
+            // Ignore transient server restarts
+        }
+    }, 1000);
+}
+
 window.addEventListener("resize", fSyncHeaderSpacer);
 window.addEventListener("DOMContentLoaded", () => {
     const saved = localStorage.getItem("DONETF_THEME") || "#2563eb";
@@ -352,5 +378,6 @@ window.addEventListener("DOMContentLoaded", () => {
         new ResizeObserver(fSyncHeaderSpacer).observe(hdrEl);
     }
     fSyncHeaderSpacer();
+    fStartDevWatch();
 });
 
