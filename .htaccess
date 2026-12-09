@@ -1,0 +1,12 @@
+RewriteEngine On
+
+# Prevent directory listing
+Options -Indexes
+
+# Block direct web access to sensitive files and internal directories
+<FilesMatch "^(\.env|\.env\.example|composer\.json|composer\.lock|don|\.gitignore)$">
+    Require all denied
+</FilesMatch>
+
+RedirectMatch 403 ^/(core|config|database|\.git)/
+

@@ -1,0 +1,71 @@
+/* Home Module Styles (scoped & cached per module) */
+.don-home-wrap {
+    max-width: 1050px;
+    margin: 12px auto;
+}
+
+.don-home-hero {
+    padding: 24px;
+    margin-bottom: 16px;
+}
+
+.don-home-hero-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.don-home-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--theme1);
+}
+
+.don-home-title {
+    margin: 4px 0 6px 0;
+    font-weight: 800;
+}
+
+.don-home-sub {
+    margin: 0;
+    color: #475569;
+    font-size: 14px;
+}
+
+.don-home-modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.don-home-module-card {
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.don-home-module-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+.don-home-module-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.don-home-code {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    overflow: auto;
+}
+

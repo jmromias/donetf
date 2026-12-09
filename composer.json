@@ -1,0 +1,14 @@
+{
+    "name": "don/donetf",
+    "description": "Don Framework (Donetf) — Hybrid PHP + Vanilla JS SPA Starter Framework",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.0"
+    },
+    "scripts": {
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ]
+    }
+}

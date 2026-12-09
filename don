@@ -1,0 +1,395 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Donetf CLI (`php don <command>`)
+ * Friendly Laravel-inspired command runner tailored for Don Framework.
+ */
+
+if (PHP_SAPI !== 'cli') {
+    exit("CLI only.\n");
+}
+
+if (!file_exists(__DIR__ . '/.env') && file_exists(__DIR__ . '/.env.example')) {
+    copy(__DIR__ . '/.env.example', __DIR__ . '/.env');
+    echo "Created .env from .env.example\n";
+}
+
+require_once __DIR__ . '/core/bootstrap.php';
+require_once __DIR__ . '/core/Migrator.php';
+
+$args = $argv;
+array_shift($args);
+$command = $args[0] ?? 'list';
+$param   = $args[1] ?? null;
+$flags   = array_slice($args, 1);
+
+function don_out(string $msg = ''): void
+{
+    echo $msg . PHP_EOL;
+}
+
+function don_show_help(): void
+{
+    don_out("Don Framework (Donetf) CLI");
+    don_out("Usage: php don <command> [options]\n");
+    don_out("Commands:");
+    don_out("  list                        Show available commands");
+    don_out("  serve [port]                Start local PHP dev server (default: 8000)");
+    don_out("  migrate [--seed]            Run all pending database migrations");
+    don_out("  migrate:rollback            Roll back the last migration batch");
+    don_out("  migrate:fresh [--seed]      Drop all tables and re-run all migrations");
+    don_out("  migrate:status              Show migration status");
+    don_out("  db:seed                     Run database/seeders/DatabaseSeeder.php");
+    don_out("  make:migration <name>       Create a new migration file");
+    don_out("  make:module <Name>          Scaffold a new hybrid module in modules/<Name>");
+}
+
+function don_run_seed(): void
+{
+    $seederFile = DONETF_ROOT . '/database/seeders/DatabaseSeeder.php';
+    if (!file_exists($seederFile)) {
+        don_out("Seeder not found: database/seeders/DatabaseSeeder.php");
+        return;
+    }
+    $seeder = require $seederFile;
+    if (is_callable($seeder)) {
+        $seeder(db_connect());
+        don_out("Seeded: DatabaseSeeder completed.");
+    }
+}
+
+function don_make_migration(string $name): void
+{
+    $clean = strtolower(preg_replace('/[^a-zA-Z0-9_]+/', '_', trim($name)));
+    $clean = trim($clean, '_');
+    if ($clean === '') {
+        don_out("Error: Please provide a valid migration name.");
+        exit(1);
+    }
+
+    $tableGuess = $clean;
+    if (preg_match('/^create_(.+)_table$/', $clean, $m)) {
+        $tableGuess = $m[1];
+    }
+
+    $stamp = date('Y_m_d_His');
+    $fileName = "{$stamp}_{$clean}.php";
+    $path = DONETF_ROOT . '/database/migrations/' . $fileName;
+
+    $template = <<<PHP
+<?php
+
+\$upSql = db_driver() === 'sqlite'
+    ? "CREATE TABLE IF NOT EXISTS `{$tableGuess}` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT,
+        `name` VARCHAR(150) NOT NULL,
+        `active` VARCHAR(3) NOT NULL DEFAULT 'YES',
+        `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+        `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP
+    )"
+    : "CREATE TABLE IF NOT EXISTS `{$tableGuess}` (
+        `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        `name` VARCHAR(150) NOT NULL,
+        `active` ENUM('YES','NO') NOT NULL DEFAULT 'YES',
+        `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+
+return [
+    'up'   => \$upSql,
+    'down' => "DROP TABLE IF EXISTS `{$tableGuess}`",
+];
+PHP;
+
+    file_put_contents($path, $template . PHP_EOL);
+    don_out("Created migration: database/migrations/{$fileName}");
+}
+
+function don_make_module(string $rawName): void
+{
+    $studly = preg_replace('/[^a-zA-Z0-9]/', '', ucwords(str_replace(['-', '_'], ' ', $rawName)));
+    if ($studly === '') {
+        don_out("Error: Please provide a valid module name (e.g., php don make:module Products).");
+        exit(1);
+    }
+
+    $dir = DONETF_ROOT . '/modules/' . $studly;
+    if (is_dir($dir)) {
+        don_out("Module already exists: modules/{$studly}");
+        exit(1);
+    }
+    mkdir($dir, 0777, true);
+
+    $lower = strtolower($studly);
+
+    $js = <<<JS
+// {$studly} Module JS
+function f{$studly}Html() {
+    \$TheDir = "{$studly}";
+    \$TheFile = "{$studly}Html.php";
+    \$WhereToPlace = "idHtmlContent";
+    \$DoNext = "f{$studly}Menu";
+    \$TheData = "Init";
+    fFetchPageNow();
+}
+
+function f{$studly}Menu() {
+    \$TheDir = "{$studly}";
+    \$TheFile = "{$studly}Menu.php";
+    \$WhereToPlace = "idMyBarMenu";
+    \$DoNext = "fShow{$studly}";
+    \$TheData = "";
+    fFetchPageNow();
+}
+
+function fShow{$studly}(status = "YES") {
+    \$TheDir = "{$studly}";
+    \$TheFile = "Show{$studly}.php";
+    \$WhereToPlace = "idFirstCol";
+    \$DoNext = "NA";
+    \$TheData = status;
+    fFetchPageNow();
+}
+
+function fEdit{$studly}(id) {
+    \$TheDir = "{$studly}";
+    \$TheFile = "{$studly}Info.php";
+    \$WhereToPlace = "idSecondCol";
+    \$DoNext = "NA";
+    \$TheData = "Edit|" + id;
+    fFetchPageNow();
+    fFootRemarks("Editing record #" + id);
+}
+
+function fAdd{$studly}() {
+    \$TheDir = "{$studly}";
+    \$TheFile = "{$studly}Info.php";
+    \$WhereToPlace = "idSecondCol";
+    \$DoNext = "NA";
+    \$TheData = "Create|0";
+    fFetchPageNow();
+    fFootRemarks("Creating new {$studly} record...");
+}
+
+function fCUD{$studly}() {
+    const mode = \$i("idDoWhat");
+    const id   = \$i("idmAutoNo");
+    const name = \$v("idcName");
+    if (!name) {
+        alert("Name is required.");
+        return;
+    }
+    \$TheDir = "{$studly}";
+    \$TheFile = "CUD{$studly}.php";
+    \$WhereToPlace = "idFootRemarks";
+    \$DoNext = "fShow{$studly}";
+    \$TheData = `\${mode}|\${id}|\${name}`;
+    fFetchPageNow();
+}
+JS;
+
+    $html = <<<PHP
+<?php
+require_once dirname(__DIR__, 2) . '/core/bootstrap.php';
+auth_require('{$studly}');
+
+don_split_layout([
+    'left_title'         => '{$studly} List',
+    'left_icon'          => 'fa-solid fa-list',
+    'left_action_html'   => '<button type="button" class="menu-btn" onclick="fAdd{$studly}()"><i class="fa-solid fa-plus"></i> New</button>',
+    'search_id'          => 'idSearch{$studly}',
+    'search_table'       => 'idTable{$studly}',
+    'search_placeholder' => 'Search {$lower}...',
+    'right_title'        => '{$studly} Details',
+    'right_icon'         => 'fa-solid fa-pen-to-square',
+    'right_placeholder'  => 'Select a record on the left or click <b>New</b>.',
+]);
+PHP;
+
+    $menu = <<<PHP
+<?php
+require_once dirname(__DIR__, 2) . '/core/bootstrap.php';
+auth_require('{$studly}');
+?>
+<div class="menu-bar">
+    <?php renderHomeDropdown('{$studly}'); ?>
+    <button type="button" class="menu-btn" onclick="fShow{$studly}('YES')">
+        <i class="fa-solid fa-circle-check"></i> Active
+    </button>
+    <button type="button" class="menu-btn" onclick="fAdd{$studly}()">
+        <i class="fa-solid fa-plus"></i> Add {$studly}
+    </button>
+    <?php renderMenuRight(); ?>
+</div>
+PHP;
+
+    $show = <<<PHP
+<?php
+require_once dirname(__DIR__, 2) . '/core/bootstrap.php';
+auth_require('{$studly}');
+?>
+<table class="w3-table w3-bordered w3-hoverable w3-small" id="idTable{$studly}">
+    <thead>
+        <tr class="w3-light-grey">
+            <th>ID</th>
+            <th>Name</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>1</td>
+            <td>Sample {$studly}</td>
+            <td>
+                <button type="button" class="w3-button w3-tiny w3-blue w3-round" onclick="fEdit{$studly}(1)">Edit</button>
+            </td>
+        </tr>
+    </tbody>
+</table>
+PHP;
+
+    $info = <<<PHP
+<?php
+require_once dirname(__DIR__, 2) . '/core/bootstrap.php';
+auth_require('{$studly}');
+[\$mode, \$id] = padala_parts(2);
+?>
+<span id="idDoWhat" hidden><?= e(\$mode ?: 'Create') ?></span>
+<span id="idmAutoNo" hidden><?= e(\$id ?: '0') ?></span>
+
+<label class="w3-small"><b>Name</b></label>
+<input class="w3-input w3-border w3-round w3-margin-bottom" id="idcName" value="">
+
+<button type="button" class="w3-button w3-blue w3-round" onclick="fCUD{$studly}()">
+    <i class="fa-solid fa-floppy-disk"></i> Save
+</button>
+PHP;
+
+    $cud = <<<PHP
+<?php
+require_once dirname(__DIR__, 2) . '/core/bootstrap.php';
+auth_require('{$studly}');
+[\$mode, \$id, \$name] = padala_parts(3);
+echo e("{$studly} {\$mode} received for: {\$name}");
+PHP;
+
+    file_put_contents("{$dir}/{$studly}.js", $js . PHP_EOL);
+    file_put_contents("{$dir}/{$studly}Html.php", $html . PHP_EOL);
+    file_put_contents("{$dir}/{$studly}Menu.php", $menu . PHP_EOL);
+    file_put_contents("{$dir}/Show{$studly}.php", $show . PHP_EOL);
+    file_put_contents("{$dir}/{$studly}Info.php", $info . PHP_EOL);
+    file_put_contents("{$dir}/CUD{$studly}.php", $cud . PHP_EOL);
+
+    // Register in config/modules.php if not already registered
+    $cfgPath = DONETF_ROOT . '/config/modules.php';
+    $modules = require $cfgPath;
+    if (!isset($modules[$studly])) {
+        $modules[$studly] = [
+            'label'       => $studly,
+            'icon'        => 'fa-solid fa-cube',
+            'min_level'   => 1,
+            'description' => "{$studly} module",
+        ];
+        $exported = var_export($modules, true);
+        file_put_contents($cfgPath, "<?php\n\nreturn {$exported};\n");
+        don_out("Registered '{$studly}' in config/modules.php");
+    }
+
+    don_out("Scaffolded module: modules/{$studly}/");
+}
+
+try {
+    $migrator = new DonMigrator();
+    $withSeed = in_array('--seed', $flags, true);
+
+    switch ($command) {
+        case 'list':
+        case 'help':
+            don_show_help();
+            break;
+
+        case 'serve':
+            $port = ($param && is_numeric($param)) ? (int)$param : 8000;
+            don_out("Starting Donetf server at http://localhost:{$port} (Ctrl+C to stop)");
+            passthru("php -S localhost:{$port} -t " . escapeshellarg(DONETF_ROOT));
+            break;
+
+        case 'migrate':
+            $ran = $migrator->migrate();
+            if (empty($ran)) {
+                don_out("Nothing to migrate. Database is up to date.");
+            } else {
+                foreach ($ran as $name) {
+                    don_out("Migrated: {$name}");
+                }
+            }
+            if ($withSeed) {
+                don_run_seed();
+            }
+            break;
+
+        case 'migrate:rollback':
+            $rolled = $migrator->rollback();
+            if (empty($rolled)) {
+                don_out("Nothing to roll back.");
+            } else {
+                foreach ($rolled as $name) {
+                    don_out("Rolled back: {$name}");
+                }
+            }
+            break;
+
+        case 'migrate:fresh':
+            $ran = $migrator->fresh();
+            don_out("Dropped all tables and re-ran migrations:");
+            foreach ($ran as $name) {
+                don_out("  Migrated: {$name}");
+            }
+            if ($withSeed) {
+                don_run_seed();
+            }
+            break;
+
+        case 'migrate:status':
+            $rows = $migrator->status();
+            if (empty($rows)) {
+                don_out("No migration files found.");
+                break;
+            }
+            foreach ($rows as $r) {
+                $badge = $r['status'] === 'Ran' ? "[Ran | Batch {$r['batch']}]" : "[Pending]";
+                don_out(sprintf("  %-20s %s", $badge, $r['migration']));
+            }
+            break;
+
+        case 'db:seed':
+            $migrator->ensureDatabaseAndTable();
+            don_run_seed();
+            break;
+
+        case 'make:migration':
+            if (!$param) {
+                don_out("Usage: php don make:migration create_example_table");
+                exit(1);
+            }
+            don_make_migration($param);
+            break;
+
+        case 'make:module':
+            if (!$param) {
+                don_out("Usage: php don make:module Products");
+                exit(1);
+            }
+            don_make_module($param);
+            break;
+
+        default:
+            don_out("Unknown command: {$command}\n");
+            don_show_help();
+            exit(1);
+    }
+} catch (\Throwable $e) {
+    don_out("Error: " . $e->getMessage());
+    exit(1);
+}
+
