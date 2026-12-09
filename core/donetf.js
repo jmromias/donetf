@@ -153,8 +153,8 @@ function fLoadHomePage() {
 
 function fPlsGoHome() {
     sessionStorage.removeItem("DONETF_ACTIVE_MODULE");
-    $TheDir = "Auth";
-    $TheFile = "UsersMenu.php";
+    $TheDir = "Home";
+    $TheFile = "HomeMenu.php";
     $WhereToPlace = "idMyBarMenu";
     $DoNext = "fLoadHomePage";
     $TheData = "";

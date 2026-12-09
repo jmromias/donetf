@@ -35,7 +35,7 @@ $user      = auth_user();
 
     <div id="idMyBarMenu" <?= $user ? '' : 'hidden' ?>>
         <?php if ($user): ?>
-            <?php include DONETF_ROOT . '/modules/Auth/UsersMenu.php'; ?>
+            <?php include DONETF_ROOT . '/modules/Home/HomeMenu.php'; ?>
         <?php endif; ?>
     </div>
 </div>

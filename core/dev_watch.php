@@ -43,3 +43,4 @@ foreach ($watchDirs as $dir) {
 }
 
 echo $latest . ':' . $count;
+
